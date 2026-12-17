@@ -39,8 +39,8 @@ thead th{height:auto}th,td{padding:2px 5px!important;font-size:9px!important;lin
 @media screen and (min-width:761px){.row-label{padding-top:4px;padding-bottom:4px}.cell{min-height:32px;padding-top:4px;padding-bottom:4px}.result{padding-top:4px;padding-bottom:4px}.expense-cell{height:36px}.group th,.group td{height:24px;padding-top:2px;padding-bottom:2px}.total th,.total td{padding-top:7px;padding-bottom:7px}.netrow th,.netrow td{padding-top:8px;padding-bottom:8px}}
 @media screen and (min-width:761px){.table-wrap{max-height:none;overflow-y:visible}}
 @media screen and (min-width:761px){#fit{display:none}}
-/* Phone: the page scrolls until the whole table is on screen, then the table scrolls inside. */
-@media screen and (max-width:760px){html{scroll-snap-type:y proximity}.table-wrap{scroll-snap-align:center}.table-wrap.page-first{overflow-y:hidden}}
+/* Phone: table shows at full height; only the page scrolls up and down, the table only sideways. */
+@media screen and (max-width:760px){.table-wrap{max-height:none!important;overflow-y:visible}}
 tr.add-other-row th{padding-top:4px;padding-bottom:4px}.add-other{min-height:32px;padding:4px 10px;font-size:13px;color:var(--green);border-style:dashed}
 @media print{tr.print-empty,tr.add-other-row{display:none!important}.expense-button,.edit-icon,.price-field{display:none!important}.expense-cell{height:auto}.print-price{margin:0;font-size:10px;color:var(--ink);font-weight:750}.expense-rate{font-size:9px}}
 @media print{
@@ -169,7 +169,7 @@ const height=table.offsetHeight;const maxHeight=parseFloat(getComputedStyle(wrap
 // Height-limited fitting can leave unused width. Distribute it across the scenario columns.
 if(fit)table.style.width=(width/scale)+'px';
 table.style.transform=scale<1?`scale(${scale})`:'none';stage.style.width=(fit?width:natural)+'px';stage.style.height=Math.ceil(table.offsetHeight*scale)+'px';
-$('fit').setAttribute('aria-pressed',String(fit));$('fit').textContent=fit?'Readable size':'Fit whole sheet';updateScrollCues();pageFirst();
+$('fit').setAttribute('aria-pressed',String(fit));$('fit').textContent=fit?'Readable size':'Fit whole sheet';updateScrollCues();
 }
 function scrollEdges(scrollLeft,scrollWidth,clientWidth,isFit){const max=Math.max(0,scrollWidth-clientWidth);const position=Math.max(0,Math.min(max,scrollLeft));return {overflow:!isFit&&max>2,left:!isFit&&position>2,right:!isFit&&max-position>2}}
 function updateScrollCues(){
@@ -182,8 +182,6 @@ $('scroll-hint').textContent=fit?'Overview · shared inputs on the left':edge.ri
 }
 function scrollScenarios(direction){const wrap=$('table-wrap');const label=parseFloat($('cols').firstElementChild.style.width)||144;const step=(parseFloat($('estimate').style.width)-label)/state.prices.length;wrap.scrollBy({left:direction*step,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 $('scroll-left').onclick=()=>scrollScenarios(-1);$('scroll-right').onclick=()=>scrollScenarios(1);
-function pageFirst(){const wrap=$('table-wrap'),r=wrap.getBoundingClientRect();wrap.classList.toggle('page-first',window.matchMedia('(max-width:760px)').matches&&(r.top<-1||r.bottom>innerHeight+1))}
-addEventListener('scroll',pageFirst,{passive:true});addEventListener('resize',pageFirst);
 $('table-wrap').addEventListener('scroll',updateScrollCues,{passive:true});
 $('fit').onclick=()=>{fit=!fit;$('table-wrap').scrollTo(0,0);layout()};
 window.addEventListener('resize',layout);new ResizeObserver(layout).observe($('table-wrap'));
